@@ -9,7 +9,7 @@ OUT_DIR="${2:?Usage: build_qvina.sh <target> <out_dir>}"
 mkdir -p "$OUT_DIR"
 
 WORK_DIR="$(mktemp -d)"
-trap 'rm -rf "$WORK_DIR"' EXIT
+trap 'wait 2>/dev/null || true; rm -rf "$WORK_DIR"' EXIT
 
 # Pin exact upstream branches: qvina2 (QuickVina 2.1) and qvina-w (QuickVina-W 1.2)
 git clone --depth 1 -b qvina2 https://github.com/QVina/qvina.git "$WORK_DIR/qvina2"
@@ -20,6 +20,12 @@ patch_modern_boost() {
   # Boost 1.85+ removed <boost/filesystem/convenience.hpp>
   sed -i.bak 's|#include <boost/filesystem/convenience.hpp>|#include <boost/filesystem.hpp>|g' "$src_dir/src/main/main.cpp"
   rm -f "$src_dir/src/main/main.cpp.bak"
+  # Apple Clang 21+ libc++ no longer transitively exposes std::swap before Boost 1.84's
+  # boost/move/adl_move_swap.hpp (pulled in via qvina-w's boost/container/stable_vector.hpp).
+  if [ -f "$src_dir/src/lib/visited.h" ]; then
+    { echo '#include <utility>'; cat "$src_dir/src/lib/visited.h"; } > "$src_dir/src/lib/visited.h.tmp"
+    mv "$src_dir/src/lib/visited.h.tmp" "$src_dir/src/lib/visited.h"
+  fi
   # Boost 1.85+ removed <boost/progress.hpp>; use self-contained 51-star Vina progress bar
   cat > "$src_dir/src/lib/parallel_progress.h" <<'EOF'
 #ifndef VINA_PARALLEL_PROGRESS_H
@@ -104,7 +110,7 @@ build_one() {
       boost_lib="${brew_boost}/lib"
     fi
     local mac_arch="${TARGET#macos-}"
-    extra_cxx_flags+=("-arch" "$mac_arch" "-mmacosx-version-min=12.0")
+    extra_cxx_flags+=("-arch" "$mac_arch" "-mmacosx-version-min=12.0" "-include" "utility")
     extra_ld_flags+=("-arch" "$mac_arch" "-mmacosx-version-min=12.0")
   fi
 

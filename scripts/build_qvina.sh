@@ -15,8 +15,12 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 git clone --depth 1 -b qvina2 https://github.com/QVina/qvina.git "$WORK_DIR/qvina2"
 git clone --depth 1 -b qvina-w https://github.com/QVina/qvina.git "$WORK_DIR/qvina-w"
 
-patch_parallel_progress() {
+patch_modern_boost() {
   local src_dir="$1"
+  # Boost 1.85+ removed <boost/filesystem/convenience.hpp>
+  sed -i.bak 's|#include <boost/filesystem/convenience.hpp>|#include <boost/filesystem.hpp>|g' "$src_dir/src/main/main.cpp"
+  rm -f "$src_dir/src/main/main.cpp.bak"
+  # Boost 1.85+ removed <boost/progress.hpp>; use self-contained 51-star Vina progress bar
   cat > "$src_dir/src/lib/parallel_progress.h" <<'EOF'
 #ifndef VINA_PARALLEL_PROGRESS_H
 #define VINA_PARALLEL_PROGRESS_H
@@ -83,20 +87,22 @@ build_one() {
   local obj_dir="$WORK_DIR/obj_${bin_name}"
   mkdir -p "$stage_dir" "$obj_dir"
 
-  patch_parallel_progress "$src_dir"
+  patch_modern_boost "$src_dir"
 
   local cxx="g++"
-  local boost_inc="/usr/include"
-  local boost_lib="/usr/lib/x86_64-linux-gnu"
+  local boost_inc="${BOOST_INC_OVERRIDE:-/usr/include}"
+  local boost_lib="${BOOST_LIB_OVERRIDE:-/usr/lib/x86_64-linux-gnu}"
   local extra_cxx_flags=()
   local extra_ld_flags=("-pthread")
 
   if [[ "$TARGET" == macos-* ]]; then
     cxx="clang++"
-    local brew_boost
-    brew_boost="$(brew --prefix boost)"
-    boost_inc="${brew_boost}/include"
-    boost_lib="${brew_boost}/lib"
+    if [ -z "${BOOST_INC_OVERRIDE:-}" ] || [ -z "${BOOST_LIB_OVERRIDE:-}" ]; then
+      local brew_boost
+      brew_boost="$(brew --prefix boost)"
+      boost_inc="${brew_boost}/include"
+      boost_lib="${brew_boost}/lib"
+    fi
     local mac_arch="${TARGET#macos-}"
     extra_cxx_flags+=("-arch" "$mac_arch" "-mmacosx-version-min=12.0")
     extra_ld_flags+=("-arch" "$mac_arch" "-mmacosx-version-min=12.0")
@@ -189,7 +195,11 @@ build_one() {
     fi
   fi
 
-  "$stage_dir/$bin_name" --help | head -n 6
+  if [[ "$TARGET" == macos-* ]] && [ "$(uname -m)" != "${TARGET#macos-}" ]; then
+    echo "[$bin_name] Cross-compiled slice ($TARGET on $(uname -m)); skipping direct execution until lipo."
+  else
+    "$stage_dir/$bin_name" --help | head -n 6
+  fi
 
   if [ "$TARGET" = "linux-x86_64" ]; then
     tar -czf "$OUT_DIR/${bin_name}-linux-x86_64.tar.gz" -C "$stage_dir" "$bin_name"

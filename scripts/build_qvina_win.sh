@@ -13,8 +13,9 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 git clone --depth 1 -b qvina2 https://github.com/QVina/qvina.git "$WORK_DIR/qvina2"
 git clone --depth 1 -b qvina-w https://github.com/QVina/qvina.git "$WORK_DIR/qvina-w"
 
-patch_parallel_progress() {
+patch_modern_boost() {
   local src_dir="$1"
+  sed -i 's|#include <boost/filesystem/convenience.hpp>|#include <boost/filesystem.hpp>|g' "$src_dir/src/main/main.cpp"
   cat > "$src_dir/src/lib/parallel_progress.h" <<'EOF'
 #ifndef VINA_PARALLEL_PROGRESS_H
 #define VINA_PARALLEL_PROGRESS_H
@@ -79,7 +80,7 @@ build_win_one() {
   local obj_dir="$WORK_DIR/obj_${bin_stem}"
   mkdir -p "$stage_dir" "$obj_dir"
 
-  patch_parallel_progress "$src_dir"
+  patch_modern_boost "$src_dir"
 
   local boost_libs=()
   while IFS= read -r lib_path; do

@@ -49,45 +49,44 @@ jobs:
           name: engine-qvina-linux-x86_64
           path: ${{ runner.temp }}/dist/*.tar.gz
 
-  build-qvina-macos-slice:
-    name: Build QuickVina 2.1 & QuickVina-W 1.2 (${{ matrix.label }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: macOS arm64
-            os: macos-14
-            arch: arm64
-          - label: macOS x86_64
-            os: macos-15-intel
-            arch: x86_64
-    runs-on: ${{ matrix.os }}
+  package-qvina-macos-universal:
+    name: Build & Package QuickVina 2.1 & QuickVina-W 1.2 (macOS Universal)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Install Boost via Homebrew
+      - name: Install arm64 Boost bottle via Homebrew
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: brew install boost
-      - name: Build portable static-Boost qvina2 and qvina-w slice
+      - name: Build arm64 qvina2 and qvina-w slices
         run: |
           chmod +x scripts/build_qvina.sh
-          ./scripts/build_qvina.sh "macos-${{ matrix.arch }}" "$RUNNER_TEMP/slice"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: qvina-macos-slice-${{ matrix.arch }}
-          path: ${{ runner.temp }}/slice/
-
-  package-qvina-macos-universal:
-    name: Package QuickVina 2.1 & QuickVina-W 1.2 (macOS Universal)
-    needs: build-qvina-macos-slice
-    runs-on: macos-14
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: qvina-macos-slice-arm64
-          path: ${{ runner.temp }}/arm64
-      - uses: actions/download-artifact@v4
-        with:
-          name: qvina-macos-slice-x86_64
-          path: ${{ runner.temp }}/x86_64
+          ./scripts/build_qvina.sh macos-arm64 "$RUNNER_TEMP/arm64"
+      - name: Cross-compile minimal static Boost 1.84.0 (x86_64)
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fSL \
+            https://archives.boost.io/release/1.84.0/source/boost_1_84_0.tar.bz2 \
+            -o "$RUNNER_TEMP/boost.tar.bz2"
+          tar -xjf "$RUNNER_TEMP/boost.tar.bz2" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/boost_1_84_0"
+          ./bootstrap.sh --with-libraries=program_options,filesystem,thread,serialization,chrono,atomic,system
+          ./b2 -j"$(sysctl -n hw.ncpu)" \
+            toolset=clang \
+            link=static \
+            runtime-link=shared \
+            threading=multi \
+            variant=release \
+            cxxflags="-arch x86_64 -mmacosx-version-min=12.0" \
+            linkflags="-arch x86_64 -mmacosx-version-min=12.0" \
+            stage
+      - name: Cross-compile x86_64 qvina2 and qvina-w slices
+        env:
+          BOOST_INC_OVERRIDE: ${{ runner.temp }}/boost_1_84_0
+          BOOST_LIB_OVERRIDE: ${{ runner.temp }}/boost_1_84_0/stage/lib
+        run: |
+          ./scripts/build_qvina.sh macos-x86_64 "$RUNNER_TEMP/x86_64"
       - name: Combine arm64 + x86_64 via lipo & verify
         run: |
           set -euo pipefail
@@ -100,6 +99,7 @@ jobs:
             chmod 0755 "$RUNNER_TEMP/stage/${bin}"
             lipo -archs "$RUNNER_TEMP/stage/${bin}" | grep -q "arm64"
             lipo -archs "$RUNNER_TEMP/stage/${bin}" | grep -q "x86_64"
+            otool -L "$RUNNER_TEMP/stage/${bin}"
             "$RUNNER_TEMP/stage/${bin}" --help | head -n 6
             tar -czf "$RUNNER_TEMP/dist/${bin}-macos-universal.tar.gz" -C "$RUNNER_TEMP/stage" "${bin}"
           done

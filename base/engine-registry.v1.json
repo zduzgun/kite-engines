@@ -83,11 +83,40 @@
       "supports_batch": true,
       "alternative_engines": ["vina", "qvina_w"],
       "platform_notes": {
-        "macos": "Prebuilt Universal macOS package will publish via zduzgun/kite-engines (Phase 2). You can browse an existing local qvina2 binary now.",
-        "linux": "Prebuilt Linux x64 package will publish via zduzgun/kite-engines (Phase 2), or point to an existing qvina2 executable.",
-        "windows": "Prebuilt Windows x64 package will publish via zduzgun/kite-engines (Phase 2), or point to an existing qvina2.exe."
+        "macos": "Verified Universal macOS (arm64 + x86_64) static package available via one-click install from zduzgun/kite-engines.",
+        "linux": "Verified Linux x86_64 static-Boost package available via one-click install from zduzgun/kite-engines.",
+        "windows": "Verified standalone Windows x86_64 executable available via one-click install from zduzgun/kite-engines."
       },
-      "artifacts": {}
+      "artifacts": {
+        "linux-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina2-linux-x86_64.tar.gz",
+          "sha256": "c670c6a54d39b9ac03d0f01e1278974a77cba9760a82e0dbb62a65722f86a73e",
+          "size_bytes": 528802,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina2"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina2-macos-universal.tar.gz",
+          "sha256": "56b0a10be64cbef67c3b7c5b72b33be6f140637878912b9d8657421ab6a82078",
+          "size_bytes": 739040,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina2"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina2-macos-universal.tar.gz",
+          "sha256": "56b0a10be64cbef67c3b7c5b72b33be6f140637878912b9d8657421ab6a82078",
+          "size_bytes": 739040,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina2"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina2-windows-x86_64.zip",
+          "sha256": "4f255e8b779a71d3b17c2a034bd33f921bb7c57e914aa2ca6542f2efc8806553",
+          "size_bytes": 1166312,
+          "archive_format": "zip",
+          "binary_rel_path": "qvina2.exe"
+        }
+      }
     },
     {
       "id": "qvina_w",
@@ -107,11 +136,40 @@
       "supports_batch": true,
       "alternative_engines": ["vina", "qvina2"],
       "platform_notes": {
-        "macos": "Prebuilt Universal macOS package will publish via zduzgun/kite-engines (Phase 2). Browse an existing local qvina-w binary anytime.",
-        "linux": "Prebuilt Linux x64 package will publish via zduzgun/kite-engines (Phase 2), or browse an existing qvina-w binary.",
-        "windows": "Prebuilt Windows x64 package will publish via zduzgun/kite-engines (Phase 2), or browse an existing qvina-w.exe."
+        "macos": "Verified Universal macOS (arm64 + x86_64) static package available via one-click install from zduzgun/kite-engines.",
+        "linux": "Verified Linux x86_64 static-Boost package available via one-click install from zduzgun/kite-engines.",
+        "windows": "Verified standalone Windows x86_64 executable available via one-click install from zduzgun/kite-engines."
       },
-      "artifacts": {}
+      "artifacts": {
+        "linux-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina-w-linux-x86_64.tar.gz",
+          "sha256": "6d2727ed43cfcee8fbd9ccc7ee68dc9dc77e4733a679220823e0934cd5c31de0",
+          "size_bytes": 541921,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina-w"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina-w-macos-universal.tar.gz",
+          "sha256": "f9d4795e39b67dc9a50172561028267bb41002b4eb96779c7649ed7912f819d8",
+          "size_bytes": 758429,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina-w"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina-w-macos-universal.tar.gz",
+          "sha256": "f9d4795e39b67dc9a50172561028267bb41002b4eb96779c7649ed7912f819d8",
+          "size_bytes": 758429,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "qvina-w"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/qvina-w-windows-x86_64.zip",
+          "sha256": "b3a1999fb36d77557a38ca725fc3fbc8325091a0f89882ec76a1084d69a59f18",
+          "size_bytes": 1180772,
+          "archive_format": "zip",
+          "binary_rel_path": "qvina-w.exe"
+        }
+      }
     },
     {
       "id": "smina",
@@ -132,11 +190,19 @@
       "supports_batch": true,
       "alternative_engines": ["vina", "qvina2"],
       "platform_notes": {
-        "macos": "Optional external smina binary (not bundled to preserve Zero-GPL). Browse an existing local smina executable or wait for Phase 2 pinned package.",
-        "linux": "Optional external smina binary (not bundled to preserve Zero-GPL). Browse an existing smina executable or install once pinned release is published.",
-        "windows": "smina is distributed as a Linux binary and runs seamlessly via KITE Studio's WSL2 bridge on Windows."
+        "macos": "Optional external smina binary (not bundled to preserve Zero-GPL). Official prebuilt static binaries target Linux/WSL2; on macOS, browse a local smina executable or use Vina 1.2.7 / QuickVina 2.",
+        "linux": "Verified static Linux x86_64 smina package available via one-click install from zduzgun/kite-engines (downloaded on demand to preserve Zero-GPL).",
+        "windows": "Verified static Linux x86_64 smina package installs and runs seamlessly via KITE Studio's WSL2 bridge on Windows."
       },
-      "artifacts": {}
+      "artifacts": {
+        "linux-x86_64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/smina-linux-x86_64.tar.gz",
+          "sha256": "dd46221ea64c872d1f321aa38570105cbe593a17a3a7b48cbf08038e8a0ddf29",
+          "size_bytes": 4438842,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "smina"
+        }
+      }
     },
     {
       "id": "gnina_standalone",
@@ -159,10 +225,18 @@
       "alternative_engines": ["vina", "qvina2", "qvina_w"],
       "platform_notes": {
         "macos": "GNINA v1.3 official binaries require Linux x86_64 (and CUDA for GPU acceleration) and are not built for macOS. Use AutoDock Vina 1.2.7, QuickVina 2, or QuickVina-W on macOS, or point to a custom local build via Browse Existing.",
-        "linux": "Official GNINA v1.3 Linux x86_64 executable (downloaded on demand, never bundled in KITE Studio to keep Zero-GPL).",
-        "windows": "GNINA v1.3 is a Linux/CUDA binary and runs via WSL2 on Windows. Install WSL2 (`wsl --install`) for one-click execution, or browse an existing binary."
+        "linux": "Official GNINA v1.3.3 static Linux x86_64 executable pinned by SHA-256 (downloaded on demand, never bundled in KITE Studio to keep Zero-GPL).",
+        "windows": "Official GNINA v1.3.3 static Linux/CUDA binary installs and runs via KITE Studio's WSL2 bridge on Windows."
       },
-      "artifacts": {}
+      "artifacts": {
+        "linux-x86_64": {
+          "url": "https://github.com/gnina/gnina/releases/download/v1.3.3/gnina.cuda12.8.static",
+          "sha256": "3340c1f49cd3c7c84d8699182a1c6af13c7fa2a22448d1204640446106f72172",
+          "size_bytes": 2056131000,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "gnina"
+        }
+      }
     },
     {
       "id": "kite_apex",

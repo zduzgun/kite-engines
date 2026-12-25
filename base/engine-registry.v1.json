@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "registry_url": "https://github.com/zduzgun/kite-engines/releases/latest/download/engine-registry.v1.json",
+  "allowed_https_prefixes": [
+    "https://github.com/forlilab/AutoDock-Vina/releases/download/",
+    "https://github.com/zduzgun/kite-engines/releases/download/",
+    "https://github.com/gnina/gnina/releases/download/",
+    "https://github.com/QVina/qvina/raw/",
+    "https://downloads.sourceforge.net/project/smina/",
+    "https://sourceforge.net/projects/smina/files/"
+  ],
+  "engines": [
+    {
+      "id": "vina",
+      "name": "AutoDock Vina",
+      "short_label": "Vina 1.2.7",
+      "pipeline": "vina",
+      "category": "docking",
+      "version": "1.2.7",
+      "license": "Apache-2.0",
+      "is_permissive_license": true,
+      "description": "Bundled clean-room Apache-2.0 molecular docking engine supporting Vina and Vinardo scoring functions.",
+      "homepage_url": "https://github.com/forlilab/AutoDock-Vina",
+      "citation": "Eberhardt, J. et al. (2021) J. Chem. Inf. Model. 61(8), 3891-3898. doi:10.1021/acs.jcim.1c00203",
+      "binary_stems": ["vina", "vina_1.2.7_mac_aarch64", "vina_1.2.7_mac_x86_64", "vina_1.2.7_linux_x86_64", "vina_1.2.7_win"],
+      "supports_gpu": false,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["qvina2", "qvina_w"],
+      "artifacts": {
+        "macos-aarch64": {
+          "url": "https://github.com/forlilab/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_mac_aarch64",
+          "sha256": "823c2bbacf26d72183861322345f0a89736aca66c8e81054c66f93af5ad623f1",
+          "size_bytes": 1171704,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "vina"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/forlilab/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_mac_x86_64",
+          "sha256": "9f44ccbb163223613283a75d0be53235d9e63f4da08292cb7196144f9838b7f9",
+          "size_bytes": 1215392,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "vina"
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/forlilab/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_x86_64",
+          "sha256": "f31f774f723bba7bbe6e9d1c47577020eea9a8da16424284c043d22593570644",
+          "size_bytes": 4056088,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "vina"
+        },
+        "linux-aarch64": {
+          "url": "https://github.com/forlilab/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_aarch64",
+          "sha256": "d30c18a7d5f6f8ea9146e1cbc0aa7ade0bbb105b54ece08b4e5a7fa53edb6c62",
+          "size_bytes": 4414616,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "vina"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/forlilab/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_win.exe",
+          "sha256": "e0c4b2715e0c1a74f6e92d0f3be0328ac97542eafbc111e6b1efad897a73cce5",
+          "size_bytes": 1233920,
+          "archive_format": "raw_binary",
+          "binary_rel_path": "vina.exe"
+        }
+      }
+    },
+    {
+      "id": "qvina2",
+      "name": "QuickVina 2",
+      "short_label": "QuickVina 2",
+      "pipeline": "qvina2",
+      "category": "docking",
+      "version": "2.1",
+      "license": "Apache-2.0",
+      "is_permissive_license": true,
+      "description": "Accelerated AutoDock Vina search (~2x faster Monte Carlo + BFGS local optimization) using pure-Rust PDBQT prep.",
+      "homepage_url": "https://github.com/QVina/qvina",
+      "citation": "Alhossary, A. et al. (2015) Bioinformatics 31(13), 2214-2216. doi:10.1093/bioinformatics/btv082",
+      "binary_stems": ["qvina2", "qvina2.1", "qvina2_1"],
+      "supports_gpu": false,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina_w"],
+      "platform_notes": {
+        "macos": "Prebuilt Universal macOS package will publish via zduzgun/kite-engines (Phase 2). You can browse an existing local qvina2 binary now.",
+        "linux": "Prebuilt Linux x64 package will publish via zduzgun/kite-engines (Phase 2), or point to an existing qvina2 executable.",
+        "windows": "Prebuilt Windows x64 package will publish via zduzgun/kite-engines (Phase 2), or point to an existing qvina2.exe."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "qvina_w",
+      "name": "QuickVina-W",
+      "short_label": "QuickVina-W",
+      "pipeline": "qvina_w",
+      "category": "docking",
+      "version": "1.2",
+      "license": "Apache-2.0",
+      "is_permissive_license": true,
+      "description": "Wide-search-space QuickVina variant optimized for whole-protein blind docking and large allosteric pockets.",
+      "homepage_url": "https://github.com/QVina/qvina",
+      "citation": "Hassan, N. M. et al. (2017) Scientific Reports 7, 15451. doi:10.1038/s41598-017-15571-7",
+      "binary_stems": ["qvina-w", "qvina_w", "qvinaw"],
+      "supports_gpu": false,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2"],
+      "platform_notes": {
+        "macos": "Prebuilt Universal macOS package will publish via zduzgun/kite-engines (Phase 2). Browse an existing local qvina-w binary anytime.",
+        "linux": "Prebuilt Linux x64 package will publish via zduzgun/kite-engines (Phase 2), or browse an existing qvina-w binary.",
+        "windows": "Prebuilt Windows x64 package will publish via zduzgun/kite-engines (Phase 2), or browse an existing qvina-w.exe."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "smina",
+      "name": "smina",
+      "short_label": "smina",
+      "pipeline": "smina",
+      "category": "docking",
+      "version": "2020.12.10",
+      "license": "Apache-2.0 / GPL-2.0 (external)",
+      "is_permissive_license": false,
+      "description": "Fork of AutoDock Vina with enhanced energy minimization, Vinardo/custom scoring, and flexible atom-term support.",
+      "homepage_url": "https://sourceforge.net/projects/smina/",
+      "citation": "Koes, D. R., Baumgartner, M. P., & Camacho, C. J. (2013) J. Chem. Inf. Model. 53(8), 1893-1904. doi:10.1021/ci300604z",
+      "binary_stems": ["smina", "smina.static", "smina.osx", "smina.osx.12"],
+      "windows_wsl2_artifact_key": "linux-x86_64",
+      "supports_gpu": false,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2"],
+      "platform_notes": {
+        "macos": "Optional external smina binary (not bundled to preserve Zero-GPL). Browse an existing local smina executable or wait for Phase 2 pinned package.",
+        "linux": "Optional external smina binary (not bundled to preserve Zero-GPL). Browse an existing smina executable or install once pinned release is published.",
+        "windows": "smina is distributed as a Linux binary and runs seamlessly via KITE Studio's WSL2 bridge on Windows."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "gnina_standalone",
+      "name": "GNINA v1.3 (Standalone)",
+      "short_label": "GNINA v1.3",
+      "pipeline": "gnina_standalone",
+      "category": "docking",
+      "version": "1.3.3",
+      "license": "Apache-2.0 / GPL-2.0 (external)",
+      "is_permissive_license": false,
+      "description": "Deep-learning convolutional neural network (CNNscore / CNNaffinity) molecular docking engine running standalone.",
+      "homepage_url": "https://github.com/gnina/gnina",
+      "citation": "McNutt, A. T. et al. (2021) J. Cheminform. 13, 43. doi:10.1186/s13321-021-00522-2",
+      "binary_stems": ["gnina", "gnina.1.3", "gnina-1.3"],
+      "windows_wsl2_artifact_key": "linux-x86_64",
+      "unsupported_os": ["macos"],
+      "supports_gpu": true,
+      "supports_cnn": true,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2", "qvina_w"],
+      "platform_notes": {
+        "macos": "GNINA v1.3 official binaries require Linux x86_64 (and CUDA for GPU acceleration) and are not built for macOS. Use AutoDock Vina 1.2.7, QuickVina 2, or QuickVina-W on macOS, or point to a custom local build via Browse Existing.",
+        "linux": "Official GNINA v1.3 Linux x86_64 executable (downloaded on demand, never bundled in KITE Studio to keep Zero-GPL).",
+        "windows": "GNINA v1.3 is a Linux/CUDA binary and runs via WSL2 on Windows. Install WSL2 (`wsl --install`) for one-click execution, or browse an existing binary."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "kite_apex",
+      "name": "KITE Apex CLI",
+      "short_label": "KITE Apex",
+      "pipeline": "dock",
+      "category": "docking",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "is_permissive_license": true,
+      "description": "Multi-engine consensus docking suite (KITE3 + QVina2 + GNINA + KITE-GA + 3-CNN ensemble & Apex+ diffusion).",
+      "homepage_url": "https://github.com/zduzgun/kite-engines",
+      "citation": "KITE Studio / KITE Apex Consensus Docking Suite (2026).",
+      "binary_stems": ["kite-apex-plus-aff", "kite-apex-aff", "kite"],
+      "supports_gpu": true,
+      "supports_cnn": true,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2"],
+      "platform_notes": {
+        "macos": "KITE Apex external CLI is optional. Browse an existing local `kite` executable or use bundled AutoDock Vina 1.2.7.",
+        "linux": "KITE Apex external CLI can be installed from releases once published, or linked via Browse Existing.",
+        "windows": "KITE Apex external CLI (`kite.exe` / `kite-apex-plus-aff.exe`) can be linked via Browse Existing or installed once published."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "boltz2_affinity",
+      "name": "Boltz-2 GPU Affinity",
+      "short_label": "Boltz-2 GPU",
+      "pipeline": null,
+      "category": "affinity",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "is_permissive_license": true,
+      "description": "Zero-Python pure-Rust/PTX Boltz-2 GPU affinity predictor (pIC50/pKi dual-head rescoring and kite2 diffusion).",
+      "homepage_url": "https://github.com/zduzgun/kite-engines",
+      "citation": "Boltz-2 Affinity Engine & KITE Studio Affinity Workbench (2026).",
+      "binary_stems": ["kite-apex-plus-aff", "kite-apex-aff", "kite-affinity"],
+      "unsupported_os": ["macos"],
+      "supports_gpu": true,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2"],
+      "platform_notes": {
+        "macos": "Boltz-2 GPU Affinity requires an NVIDIA CUDA GPU (Linux or Windows). On macOS, use AutoDock Vina 1.2.7 / QuickVina 2 locally or connect to a remote CUDA KITE daemon.",
+        "linux": "Requires NVIDIA CUDA GPU. Link `kite-affinity` / `kite-apex-plus-aff` via Browse Existing or install once published.",
+        "windows": "Requires NVIDIA CUDA GPU. Link `kite-affinity.exe` / `kite-apex-plus-aff.exe` via Browse Existing or install once published."
+      },
+      "artifacts": {}
+    },
+    {
+      "id": "autodock_gpu",
+      "name": "AutoDock-GPU",
+      "short_label": "AutoDock-GPU",
+      "pipeline": "autodock_gpu",
+      "category": "docking",
+      "version": "1.6",
+      "license": "LGPL-2.1 (external)",
+      "is_permissive_license": false,
+      "description": "GPU-accelerated AutoDock4 Lamarckian Genetic Algorithm (OpenCL / CUDA) with automated AutoGrid4 map preparation and .dlg energy decomposition.",
+      "homepage_url": "https://github.com/ccsb-scripps/AutoDock-GPU",
+      "citation": "Santos-Martins, D. et al. (2021) J. Chem. Theory Comput. 17(2), 1060-1073. doi:10.1021/acs.jctc.0c01006",
+      "binary_stems": ["autodock_gpu_128wi", "autodock_gpu_64wi", "autodock_gpu_32wi", "autodock_gpu"],
+      "unsupported_os": ["macos"],
+      "supports_gpu": true,
+      "supports_cnn": false,
+      "supports_batch": true,
+      "alternative_engines": ["vina", "qvina2", "qvina_w"],
+      "platform_notes": {
+        "macos": "AutoDock-GPU requires CUDA or OpenCL GPU backends on Linux/Windows. Use AutoDock Vina 1.2.7, QuickVina 2, or QuickVina-W on macOS, or link a custom local build via Browse Existing.",
+        "linux": "OpenCL / CUDA AutoDock-GPU driver ready (requires autogrid4 alongside autodock_gpu). Link an existing executable via Browse Existing or refresh from zduzgun/kite-engines.",
+        "windows": "OpenCL / CUDA AutoDock-GPU driver ready (native Windows or WSL2; requires autogrid4 alongside autodock_gpu). Link an existing executable via Browse Existing."
+      },
+      "artifacts": {}
+    }
+  ]
+}

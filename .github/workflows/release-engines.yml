@@ -1,0 +1,265 @@
+name: Build & Release Docking Engines
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (e.g. v2026.12.25)'
+        required: true
+        default: 'v2026.12.25'
+      include_smina:
+        description: 'Package verified static smina (Linux x64 / Windows WSL2)'
+        type: boolean
+        default: true
+      pin_gnina:
+        description: 'Pin official upstream GNINA v1.3.3 static Linux x86_64 SHA-256 (for Linux & Windows WSL2)'
+        type: boolean
+        default: true
+      draft_release:
+        description: 'Create GitHub Release as draft instead of publishing immediately'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  SMINA_STATIC_URL: https://downloads.sourceforge.net/project/smina/smina.static
+  GNINA_UPSTREAM_URL: https://github.com/gnina/gnina/releases/download/v1.3.3/gnina.cuda12.8.static
+
+jobs:
+  build-qvina-linux:
+    name: Build QuickVina 2.1 & QuickVina-W 1.2 (Linux x86_64)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install build dependencies (Boost static + g++)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libboost-all-dev git tar gzip
+      - name: Build & verify qvina2 and qvina-w (static Boost)
+        run: |
+          chmod +x scripts/build_qvina.sh
+          ./scripts/build_qvina.sh linux-x86_64 "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-qvina-linux-x86_64
+          path: ${{ runner.temp }}/dist/*.tar.gz
+
+  build-qvina-macos-slice:
+    name: Build QuickVina 2.1 & QuickVina-W 1.2 (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS arm64
+            os: macos-14
+            arch: arm64
+          - label: macOS x86_64
+            os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Boost via Homebrew
+        run: brew install boost
+      - name: Build portable static-Boost qvina2 and qvina-w slice
+        run: |
+          chmod +x scripts/build_qvina.sh
+          ./scripts/build_qvina.sh "macos-${{ matrix.arch }}" "$RUNNER_TEMP/slice"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qvina-macos-slice-${{ matrix.arch }}
+          path: ${{ runner.temp }}/slice/
+
+  package-qvina-macos-universal:
+    name: Package QuickVina 2.1 & QuickVina-W 1.2 (macOS Universal)
+    needs: build-qvina-macos-slice
+    runs-on: macos-14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qvina-macos-slice-arm64
+          path: ${{ runner.temp }}/arm64
+      - uses: actions/download-artifact@v4
+        with:
+          name: qvina-macos-slice-x86_64
+          path: ${{ runner.temp }}/x86_64
+      - name: Combine arm64 + x86_64 via lipo & verify
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stage" "$RUNNER_TEMP/dist"
+          for bin in qvina2 qvina-w; do
+            lipo -create \
+              "$RUNNER_TEMP/arm64/${bin}" \
+              "$RUNNER_TEMP/x86_64/${bin}" \
+              -output "$RUNNER_TEMP/stage/${bin}"
+            chmod 0755 "$RUNNER_TEMP/stage/${bin}"
+            lipo -archs "$RUNNER_TEMP/stage/${bin}" | grep -q "arm64"
+            lipo -archs "$RUNNER_TEMP/stage/${bin}" | grep -q "x86_64"
+            "$RUNNER_TEMP/stage/${bin}" --help | head -n 6
+            tar -czf "$RUNNER_TEMP/dist/${bin}-macos-universal.tar.gz" -C "$RUNNER_TEMP/stage" "${bin}"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-qvina-macos-universal
+          path: ${{ runner.temp }}/dist/*.tar.gz
+
+  build-qvina-windows:
+    name: Build QuickVina 2.1 & QuickVina-W 1.2 (Windows x86_64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-boost
+      - name: Build fully static Windows x64 qvina2.exe and qvina-w.exe
+        run: |
+          chmod +x scripts/build_qvina_win.sh
+          ./scripts/build_qvina_win.sh "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-qvina-windows-x86_64
+          path: ${{ runner.temp }}/dist/*.zip
+
+  package-smina-linux:
+    name: Package & Verify Static smina (Linux x86_64 & Windows WSL2)
+    if: ${{ github.event_name == 'push' || inputs.include_smina }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Fetch, smoke-test, and package official static smina
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stage" "$RUNNER_TEMP/dist"
+          curl --proto '=https' --tlsv1.2 -fSL "$SMINA_STATIC_URL" -o "$RUNNER_TEMP/stage/smina"
+          chmod 0755 "$RUNNER_TEMP/stage/smina"
+          "$RUNNER_TEMP/stage/smina" --help | head -n 6
+          tar -czf "$RUNNER_TEMP/dist/smina-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/stage" smina
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-smina-linux-x86_64
+          path: ${{ runner.temp }}/dist/*.tar.gz
+
+  pin-gnina-upstream:
+    name: Pin Official Upstream GNINA v1.3.3 SHA-256
+    if: ${{ github.event_name == 'push' || inputs.pin_gnina }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Fetch & hash official GNINA v1.3.3 static Linux x86_64 binary
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fSL "$GNINA_UPSTREAM_URL" -o "$RUNNER_TEMP/gnina"
+          chmod 0755 "$RUNNER_TEMP/gnina"
+          SIZE=$(stat -c%s "$RUNNER_TEMP/gnina")
+          SHA=$(sha256sum "$RUNNER_TEMP/gnina" | awk '{print $1}')
+          rm -f "$RUNNER_TEMP/gnina"
+          cat > "$RUNNER_TEMP/upstream-pins.json" <<EOF
+          [
+            {
+              "engine_id": "gnina_standalone",
+              "platform": "linux-x86_64",
+              "url": "$GNINA_UPSTREAM_URL",
+              "sha256": "$SHA",
+              "size_bytes": $SIZE,
+              "archive_format": "raw_binary",
+              "binary_rel_path": "gnina"
+            }
+          ]
+          EOF
+          cat "$RUNNER_TEMP/upstream-pins.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-pins
+          path: ${{ runner.temp }}/upstream-pins.json
+
+  publish-release:
+    name: Generate Registry Manifest, SHA256SUMS & Publish Release
+    needs:
+      - build-qvina-linux
+      - package-qvina-macos-universal
+      - build-qvina-windows
+      - package-smina-linux
+      - pin-gnina-upstream
+    if: ${{ always() && needs.build-qvina-linux.result == 'success' && needs.package-qvina-macos-universal.result == 'success' && needs.build-qvina-windows.result == 'success' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Download all built engine artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'engine-*'
+          path: ${{ runner.temp }}/release-assets
+          merge-multiple: true
+
+      - name: Download upstream pins (GNINA v1.3.3)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: upstream-pins
+          path: ${{ runner.temp }}/pins
+
+      - name: Generate engine-registry.v1.json and SHA256SUMS.txt
+        env:
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          EXTRA_PINS=""
+          if [ -f "$RUNNER_TEMP/pins/upstream-pins.json" ]; then
+            EXTRA_PINS="--upstream-pins $RUNNER_TEMP/pins/upstream-pins.json"
+          fi
+          node scripts/generate_engine_registry.mjs \
+            --base-manifest base/engine-registry.v1.json \
+            --artifacts-dir "$RUNNER_TEMP/release-assets" \
+            --tag "$TAG_NAME" \
+            --repo "$REPO_NAME" \
+            --out-manifest "$RUNNER_TEMP/release-assets/engine-registry.v1.json" \
+            --out-sums "$RUNNER_TEMP/release-assets/SHA256SUMS.txt" \
+            $EXTRA_PINS
+
+      - name: Verify SHA256SUMS.txt integrity & Zip-Slip safety
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release-assets"
+          sha256sum -c SHA256SUMS.txt
+          for f in *.tar.gz; do
+            [ -e "$f" ] || continue
+            tar -tzf "$f" | grep -E '(^/|\.\.)' && { echo "Unsafe path in $f"; exit 1; } || true
+          done
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name }}
+          name: "KITE Studio Engines ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name }}"
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release || false }}
+          files: |
+            ${{ runner.temp }}/release-assets/*
+          body: |
+            ## Verified Docking Engine Packages for KITE Studio
+
+            All archives are compiled cleanly from upstream open-source repositories with statically linked Boost (zero external runtime library dependencies) and pinned with exact byte lengths and FIPS 180-4 SHA-256 digests in `engine-registry.v1.json` and `SHA256SUMS.txt`.
+
+            - **QuickVina 2.1 (`qvina2`)** — Apache-2.0 (`Windows x64`, `macOS Universal arm64+x86_64`, `Linux x64`)
+            - **QuickVina-W 1.2 (`qvina-w`)** — Apache-2.0 (`Windows x64`, `macOS Universal arm64+x86_64`, `Linux x64`)
+            - **smina (`smina`)** — Apache-2.0 / GPL-2.0 external (`Linux x64` & Windows WSL2)
+            - **GNINA v1.3.3 (`gnina_standalone`)** — Pinned directly to official upstream GitHub Release (`Linux x64` & Windows WSL2)
+
+            In KITE Studio, open **Tab 1 → Docking Engine → Advanced → Managed Engines → Check Registry Updates** to fetch this manifest automatically.

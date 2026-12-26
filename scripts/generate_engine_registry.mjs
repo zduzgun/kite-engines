@@ -100,6 +100,14 @@ export const RELEASE_ASSET_RULES = Object.freeze([
     archiveFormat: 'tar_gz',
     binaryRelPath: 'kite',
   },
+  // Apple Silicon Metal 3.1 / M5 Metal 4 MPP Apex+ bundle supersedes universal on macos-aarch64
+  {
+    filename: 'kite-apex-plus-aff-macos-aarch64.tar.gz',
+    engineId: 'kite_apex',
+    platforms: ['macos-aarch64'],
+    archiveFormat: 'tar_gz',
+    binaryRelPath: 'kite-apex-plus-aff',
+  },
   {
     filename: 'kite-apex-linux-x86_64.tar.gz',
     engineId: 'kite_apex',
@@ -115,7 +123,14 @@ export const RELEASE_ASSET_RULES = Object.freeze([
     binaryRelPath: 'kite.exe',
   },
 
-  // Optional Boltz-2 GPU Affinity bundles
+  // Optional Boltz-2 GPU Affinity bundles (CUDA on Linux/Windows; Apple Silicon Metal on macOS arm64)
+  {
+    filename: 'kite-affinity-macos-aarch64.tar.gz',
+    engineId: 'boltz2_affinity',
+    platforms: ['macos-aarch64'],
+    archiveFormat: 'tar_gz',
+    binaryRelPath: 'kite-affinity',
+  },
   {
     filename: 'kite-affinity-linux-x86_64.tar.gz',
     engineId: 'boltz2_affinity',
@@ -269,6 +284,14 @@ export function generateEngineRegistry({
       };
       for (const plat of rule.platforms) {
         engine.artifacts[plat] = { ...spec };
+        if (Array.isArray(engine.unsupported_os)) {
+          const osPrefix = plat.split('-')[0];
+          engine.unsupported_os = engine.unsupported_os.filter(
+            (u) =>
+              String(u).toLowerCase() !== plat.toLowerCase() &&
+              String(u).toLowerCase() !== osPrefix.toLowerCase()
+          );
+        }
       }
       matchedAssets.push({ filename, engineId: rule.engineId, platforms: rule.platforms, sha256, sizeBytes });
     }

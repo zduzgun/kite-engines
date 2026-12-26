@@ -304,7 +304,7 @@
         "qvina2"
       ],
       "platform_notes": {
-        "macos": "Verified Universal macOS (arm64 + x86_64) KITE Apex v1.0.0-alpha.4 package available via one-click install from zduzgun/kite-engines (KITE Native runs immediately; 3-CNN profiles use locally prepared models per MODELS.md).",
+        "macos": "Verified macOS packages available via one-click install from zduzgun/kite-engines (Apple Silicon arm64 supports native Metal 3.1 / M5 Metal 4 MPP Apex+ & Boltz-2 GPU Affinity when kite-apex-plus-aff is published or linked; Universal package runs KITE Native and 3-CNN with locally prepared models per MODELS.md).",
         "linux": "Verified Linux x86_64 KITE Apex v1.0.0-alpha.4 package available via one-click install from zduzgun/kite-engines.",
         "windows": "Verified Windows x86_64 KITE Apex v1.0.0-alpha.4 package available via one-click install from zduzgun/kite-engines."
       },
@@ -317,11 +317,11 @@
           "binary_rel_path": "kite"
         },
         "macos-aarch64": {
-          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/kite-apex-macos-universal.tar.gz",
-          "sha256": "d2e1a28c255bf12dc01c1b5b42540a3f08670c1ed0af530d3c2ac67d7fde5945",
-          "size_bytes": 21204033,
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.26/kite-apex-plus-aff-macos-aarch64.tar.gz",
+          "sha256": "fdcf41e2489c0117b992d7b8fd581902976b8a8cc26784cafbb9bca0d6d564a0",
+          "size_bytes": 528190394,
           "archive_format": "tar_gz",
-          "binary_rel_path": "kite"
+          "binary_rel_path": "kite-apex-plus-aff"
         },
         "macos-x86_64": {
           "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.25/kite-apex-macos-universal.tar.gz",
@@ -348,8 +348,8 @@
       "version": "1.0.0",
       "license": "Apache-2.0",
       "is_permissive_license": true,
-      "description": "Zero-Python pure-Rust/PTX Boltz-2 GPU affinity predictor (pIC50/pKi dual-head rescoring and kite2 diffusion).",
-      "homepage_url": "https://github.com/zduzgun/kite-engines",
+      "description": "Zero-Python pure-Rust Boltz-2 GPU affinity predictor (CUDA PTX on Linux/Windows; native Metal 3.1 & M5 Metal 4 MPP on Apple Silicon) for pIC50/pKi rescoring and kite2 diffusion.",
+      "homepage_url": "https://github.com/zduzgun/kite-affinity-fast",
       "citation": "Boltz-2 Affinity Engine & KITE Studio Affinity Workbench (2026).",
       "binary_stems": [
         "kite-apex-plus-aff",
@@ -357,7 +357,7 @@
         "kite-affinity"
       ],
       "unsupported_os": [
-        "macos"
+        "macos-x86_64"
       ],
       "supports_gpu": true,
       "supports_cnn": false,
@@ -367,11 +367,19 @@
         "qvina2"
       ],
       "platform_notes": {
-        "macos": "Boltz-2 GPU Affinity requires an NVIDIA CUDA GPU (Linux or Windows). On macOS, use AutoDock Vina 1.2.7 / QuickVina 2 locally or connect to a remote CUDA KITE daemon.",
+        "macos": "Native Apple Silicon (M1-M5) Metal 3.1 & M5 Metal 4 MPP GPU backend supported on macOS arm64 (Intel x86_64 Macs are not supported). Install via Check Registry Updates once published or link a local Metal `kite-affinity` / `kite-apex-plus-aff` executable via Browse Existing.",
         "linux": "Requires NVIDIA CUDA GPU. Link `kite-affinity` / `kite-apex-plus-aff` via Browse Existing or install once published.",
         "windows": "Requires NVIDIA CUDA GPU. Link `kite-affinity.exe` / `kite-apex-plus-aff.exe` via Browse Existing or install once published."
       },
-      "artifacts": {}
+      "artifacts": {
+        "macos-aarch64": {
+          "url": "https://github.com/zduzgun/kite-engines/releases/download/v2026.12.26/kite-affinity-macos-aarch64.tar.gz",
+          "sha256": "41b0b628b7741a626c43d70b5649b2444e96b09ad48878e6be24b1a2bc495c30",
+          "size_bytes": 226700246,
+          "archive_format": "tar_gz",
+          "binary_rel_path": "kite-affinity"
+        }
+      }
     },
     {
       "id": "autodock_gpu",

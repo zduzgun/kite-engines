@@ -3,7 +3,7 @@ name: Build & Release Docking Engines
 on:
   push:
     tags:
-      - 'v*'
+      - 'ci-v*'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -18,6 +18,14 @@ on:
         description: 'Pin official upstream GNINA v1.3.3 static Linux x86_64 SHA-256 (for Linux & Windows WSL2)'
         type: boolean
         default: true
+      include_kite_metal_macos:
+        description: 'Build & package Apple Silicon (macOS arm64) Metal KITE Apex+ & Boltz-2 GPU Affinity'
+        type: boolean
+        default: false
+      kite_metal_ref:
+        description: 'Git ref/tag of zduzgun/kite-affinity-fast for macOS Metal build'
+        type: string
+        default: 'main'
       draft_release:
         description: 'Create GitHub Release as draft instead of publishing immediately'
         type: boolean
@@ -184,6 +192,23 @@ jobs:
           name: upstream-pins
           path: ${{ runner.temp }}/upstream-pins.json
 
+  build-kite-metal-macos:
+    name: Build KITE Apex+ & Boltz-2 Affinity (macOS Apple Silicon Metal)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_kite_metal_macos }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build, sign, verify & package Apple Silicon Metal binaries
+        run: |
+          chmod +x scripts/build_kite_metal_macos.sh
+          ./scripts/build_kite_metal_macos.sh "$RUNNER_TEMP/dist" \
+            --git-ref "${{ inputs.kite_metal_ref }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-kite-metal-macos-aarch64
+          path: ${{ runner.temp }}/dist/*.tar.gz
+
   publish-release:
     name: Generate Registry Manifest, SHA256SUMS & Publish Release
     needs:
@@ -192,6 +217,7 @@ jobs:
       - build-qvina-windows
       - package-smina-linux
       - pin-gnina-upstream
+      - build-kite-metal-macos
     if: ${{ always() && needs.build-qvina-linux.result == 'success' && needs.package-qvina-macos-universal.result == 'success' && needs.build-qvina-windows.result == 'success' }}
     runs-on: ubuntu-22.04
     steps:

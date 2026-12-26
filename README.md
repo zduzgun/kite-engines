@@ -13,8 +13,9 @@ KITE Studio desktop installers bundle **only** Apache-2.0 **AutoDock Vina `v1.2.
   - **QuickVina-W (`qvina-w`)** — Windows x64 (`.zip`), macOS Universal (`arm64` + `x86_64` via `lipo`, `.tar.gz`), Linux x64 (`.tar.gz`)
   - **smina (`smina`)** — Linux x64 (also powers Windows WSL2 bridge) & macOS Universal (`.tar.gz`)
   - **GNINA v1.3 (`gnina_standalone`)** — Automatically hashes and pins the official upstream `https://github.com/gnina/gnina/releases/download/v1.3/gnina` release without redistributing the binary
+  - **KITE Apex+ & Boltz-2 GPU Affinity (Apple Silicon Metal `macos-aarch64`)** — Optional `build-kite-metal-macos` workflow job & local script (`scripts/build_kite_metal_macos.sh`) compiling `kite-affinity` (Apache-2.0) and `kite-apex-plus-aff` (Apache-2.0 / LGPL-2.1 external) natively with Metal 3.1 / M5 Metal 4 MPP, ad-hoc Mach-O `arm64` signing, zero non-system dylib verification, and sidecar `.kaff` packaging.
   - **Manifest & Checksums** — Automatically generates `engine-registry.v1.json` and `SHA256SUMS.txt`, validates `sha256sum -c` and Zip-Slip path hygiene, and uploads all assets to the GitHub Release.
-- `scripts/build_qvina.sh`, `scripts/build_qvina_win.sh`, `scripts/build_smina.sh`: Clean build scripts for CI runners.
+- `scripts/build_qvina.sh`, `scripts/build_qvina_win.sh`, `scripts/build_smina.sh`, `scripts/build_kite_metal_macos.sh`: Clean build scripts for CI runners and local Apple Silicon packaging.
 - Root generator: [`../scripts/generate_engine_registry.mjs`](../scripts/generate_engine_registry.mjs)
 
 ## Publishing to `zduzgun/kite-engines`
